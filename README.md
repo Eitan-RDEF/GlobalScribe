@@ -30,25 +30,32 @@ If you increase the chunk size (e.g., to 10+ minutes), you risk hitting the outp
 
 ## System Requirements
 
+- **Python:** Version 3.9 or higher (required by Streamlit 1.37.0+)
 - **RAM:** Minimum 4GB, recommended 8GB+ for large files (2GB+)
 - **Disk Space:** At least 2x the size of your largest file for temporary processing
 - **FFmpeg:** Must be installed and in your system PATH
 
 ## Setup
 
-1.  **Install Dependencies**:
+1.  **Verify Python Version**:
+    ```bash
+    python --version
+    ```
+    Make sure you have **Python 3.9 or higher**. If not, download and install the latest version from [python.org](https://www.python.org/downloads/).
+
+2.  **Install Dependencies**:
     ```bash
     pip install -r requirements.txt
     ```
     You also need **FFmpeg** installed and in your system PATH.
 
-2.  **Configure OpenAI API Key**:
+3.  **Configure OpenAI API Key**:
     Create a `.env` file in the project root:
     ```env
     OPENAI_API_KEY=your_api_key_here
     ```
 
-3.  **Run the App**:
+4.  **Run the App**:
     ```bash
     streamlit run app.py
     ```

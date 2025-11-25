@@ -105,11 +105,11 @@ if not check_ffmpeg():
     )
     st.stop()
 
-# Check if OpenAI API key is set and valid
-def check_openai_api_key():
-    """Check if OpenAI API key is set and has valid format."""
-    api_key = os.getenv("OPENAI_API_KEY")
-    
+# --------------------------------------------------
+# API Key Configuration (supports both .env and UI input)
+# --------------------------------------------------
+def validate_api_key(api_key):
+    """Validate OpenAI API key format."""
     if not api_key:
         return False, "missing"
     
@@ -123,56 +123,112 @@ def check_openai_api_key():
     
     return True, "valid"
 
-is_valid, reason = check_openai_api_key()
+# Try to load API key from environment (.env file for development)
+api_key_from_env = os.getenv("OPENAI_API_KEY")
+
+# Initialize session state for API key if needed
+if "api_key" not in st.session_state:
+    st.session_state["api_key"] = api_key_from_env
+
+# Check if we have a valid API key
+current_api_key = st.session_state["api_key"]
+is_valid, reason = validate_api_key(current_api_key)
+
 if not is_valid:
-    if reason == "missing":
+    # Distinguish between dev mode (.env exists but invalid) and EXE mode (no .env)
+    if api_key_from_env:
+        # DEV MODE: .env file has a key but it's invalid - tell developer to fix it
         st.error(
-            "🔑 **OpenAI API Key Not Found**\n\n"
-            "This application requires an OpenAI API key to perform transcriptions, "
-            "but no key was found in your environment."
+            "🚫 **Invalid API Key in .env File**\n\n"
+            f"The API key found in your `.env` file is invalid:\n\n"
         )
-    elif reason == "invalid_format":
-        st.error(
-            "🔑 **OpenAI API Key Format Invalid**\n\n"
-            "An API key was found, but it doesn't appear to be valid. "
-            "OpenAI keys should start with 'sk-' or 'sk-proj-'."
+        
+        if reason == "invalid_format":
+            st.error(
+                "**Error:** Key must start with `sk-` or `sk-proj-`\n\n"
+                "Please check your `.env` file and ensure your `OPENAI_API_KEY` "
+                "has the correct format."
+            )
+        elif reason == "too_short":
+            st.error(
+                "**Error:** Key appears too short (must be at least 40 characters)\n\n"
+                "Please check your `.env` file and ensure your `OPENAI_API_KEY` "
+                "is complete and not truncated."
+            )
+        else:
+            st.error("**Error:** Unknown validation issue\n\nPlease verify your API key in the `.env` file.")
+        
+        st.info(
+            "**To fix this:**\n"
+            "1. Open the `.env` file in the same directory as this app\n"
+            "2. Update the line: `OPENAI_API_KEY=your_actual_key_here`\n"
+            "3. Restart this application\n\n"
+            "Get a valid API key from [OpenAI Platform](https://platform.openai.com/api-keys)"
         )
-    else:  # too_short
-        st.error(
-            "🔑 **OpenAI API Key Appears Invalid**\n\n"
-            "An API key was found, but it appears to be too short or incomplete."
+        st.stop()
+    
+    # EXE MODE: No .env file - show UI for entering key
+    st.sidebar.header("🔑 API Configuration")
+    
+    st.sidebar.info(
+        "**No API key detected in environment.**\n\n"
+        "Please enter your OpenAI API key below to use this application.\n\n"
+        "🔒 *Your API key will be stored on your computer only (in memory) "
+        "and is never uploaded or saved anywhere.*"
+    )
+    
+    # Input field for API key
+    user_input_key = st.sidebar.text_input(
+        "OpenAI API Key",
+        type="password",
+        placeholder="sk-proj-...",
+        help="Get your API key from https://platform.openai.com/api-keys"
+    )
+    
+    if user_input_key:
+        # Validate the entered key
+        key_valid, key_reason = validate_api_key(user_input_key)
+        
+        if key_valid:
+            # Store in session state and environment
+            st.session_state["api_key"] = user_input_key
+            os.environ["OPENAI_API_KEY"] = user_input_key
+            st.sidebar.success("✅ API key validated and set for this session!")
+            st.rerun()  # Reload to apply the key
+        else:
+            # Show validation error
+            if key_reason == "invalid_format":
+                st.sidebar.error("❌ Invalid format. Key should start with 'sk-' or 'sk-proj-'")
+            elif key_reason == "too_short":
+                st.sidebar.error("❌ Key appears too short. Please check and try again.")
+    
+    # Show helpful instructions
+    with st.sidebar.expander("📖 How to get an API key"):
+        st.markdown(
+            """
+            1. **Sign up/Login** at [OpenAI Platform](https://platform.openai.com)
+            2. **Navigate to** [API Keys](https://platform.openai.com/api-keys)
+            3. **Create a new secret key** and copy it
+            4. **Add credits** at [Billing](https://platform.openai.com/settings/organization/billing/overview)
+               - Minimum $5-10 recommended
+               - Cost: ~$0.07 for 15 min, ~$0.44 for 60 min with stitching
+            5. **Paste the key** in the field above
+            
+            ⚠️ **Keep your key secret!** Never share it publicly.
+            """
         )
     
-    st.markdown(
-        """
-        ### 🔧 How to Set Up Your API Key:
-        
-        1. **Get an API key** from [OpenAI Platform](https://platform.openai.com/api-keys)
-           - Sign in to your OpenAI account
-           - Navigate to API keys section
-           - Create a new secret key
-        
-        2. **Add credits to your account** at [OpenAI Billing](https://platform.openai.com/settings/organization/billing/overview)
-           - The API requires a paid account with available credits
-           - Add at least $5-10 to get started
-           - Typical cost: ~\\$0.07 for 15 min audio, ~\\$0.44 for 60 min with stitching
-        
-        3. **Create a `.env` file** in the same folder as this app with the following content:
-           ```
-           OPENAI_API_KEY=sk-proj-your_actual_key_here
-           ```
-           *(Replace `sk-proj-your_actual_key_here` with your actual API key)*
-        
-        4. **Save the file** and restart this application
-        
-        ---
-        
-        ⚠️ **Important:** Keep your API key secret! Never share it or commit it to version control.
-        
-        ✅ After setup, restart this application and the key will be detected automatically.
-        """
-    )
+    st.warning("⚠️ Please enter your OpenAI API key in the sidebar to continue.")
     st.stop()
+else:
+    # Valid API key exists - show confirmation in sidebar
+    if api_key_from_env:
+        # Key loaded from .env (development mode)
+        st.sidebar.success("✅ API key loaded from environment")
+    else:
+        # Key entered via UI (.exe mode)
+        st.sidebar.success("✅ API key configured for this session")
+        st.sidebar.caption("🔒 Your key is stored only in memory and will not be saved to disk.")
 
 # Ensure Streamlit config has appropriate maxUploadSize
 def ensure_streamlit_config():
@@ -313,7 +369,7 @@ Upload an audio or video file (MP3, WAV, M4A, OGG, WEBM, MP4, MOV, MKV, AVI).
 
 with st.expander("**💡 Important Info**"):
     st.markdown(
-        """
+        r"""
         <div style='text-align: justify;'>
         
 - **Please be patient:** transcription may take several minutes depending on your file's size and the number of chunks.
