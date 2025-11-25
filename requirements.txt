@@ -1,0 +1,6 @@
+streamlit
+openai
+python-docx
+python-dotenv
+pydub
+toml
