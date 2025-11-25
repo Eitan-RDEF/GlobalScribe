@@ -605,7 +605,7 @@ if reset_clicked:
     for key in list(st.session_state.keys()):
         del st.session_state[key]
     st.success("✅ All data cleared! You can upload a new file.")
-    st.experimental_rerun()
+    st.rerun()
 
 # Handle transcribe button
 if transcribe_clicked:
