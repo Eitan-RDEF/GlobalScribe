@@ -30,7 +30,7 @@ If you increase the chunk size (e.g., to 10+ minutes), you risk hitting the outp
 
 ## System Requirements
 
-- **Python:** Version 3.9 or higher (required by Streamlit 1.37.0+)
+- **Python:** Version 3.10 or higher (required by Streamlit 1.51.0+)
 - **RAM:** Minimum 4GB, recommended 8GB+ for large files (2GB+)
 - **Disk Space:** At least 2x the size of your largest file for temporary processing
 - **FFmpeg:** Must be installed and in your system PATH
@@ -41,7 +41,7 @@ If you increase the chunk size (e.g., to 10+ minutes), you risk hitting the outp
     ```bash
     python --version
     ```
-    Make sure you have **Python 3.9 or higher**. If not, download and install the latest version from [python.org](https://www.python.org/downloads/).
+    Make sure you have **Python 3.10 or higher**. If not, download and install the latest version from [python.org](https://www.python.org/downloads/).
 
 2.  **Install Dependencies**:
     ```bash
