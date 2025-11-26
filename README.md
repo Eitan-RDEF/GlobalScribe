@@ -15,7 +15,7 @@ A powerful Streamlit application for transcribing long audio and video files usi
 
 ## Model Limitations & Defaults
 
-The app uses the **`gpt-4o-transcribe`** model, which has specific constraints:
+The app uses the **`gpt-4o-transcribe`** model, one of the most advanced and accurate transcription models available to this date (November 2025), but it has specific constraints:
 - **Context Window**: 16,000 tokens (approx. 20 minutes of audio, but varies by density).
 - **Max Output Tokens**: 2,048 tokens (approx. 1,500 words).
 - **File Size Limit**: 20 MB per request.
