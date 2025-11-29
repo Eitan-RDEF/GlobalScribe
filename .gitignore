@@ -47,5 +47,6 @@ htmlcov/
 dist/
 build/
 *.egg-info/
-*.spec
 *.exe
+
+ffmpeg/
