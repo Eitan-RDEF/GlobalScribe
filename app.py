@@ -20,6 +20,10 @@ except ImportError:
 # Load environment variables from .env file
 load_dotenv()
 
+# Configure FFmpeg paths for both development and frozen app modes
+import ffmpeg_config
+ffmpeg_config.configure_pydub_ffmpeg()
+
 # Import from new modules
 from config import (
     CHUNK_TARGET_SEC,
@@ -52,10 +56,19 @@ st.markdown(
 
 # Check if FFmpeg is installed and accessible
 def check_ffmpeg():
-    """Check if FFmpeg is installed and accessible in PATH."""
-    ffmpeg_path = which("ffmpeg")
-    ffprobe_path = which("ffprobe")
-    return ffmpeg_path is not None and ffprobe_path is not None
+    """Check if FFmpeg is installed and accessible in PATH or bundled."""
+    import sys
+    
+    if getattr(sys, 'frozen', False):
+        # Running as frozen executable - check if bundled FFmpeg exists
+        ffmpeg_path = ffmpeg_config.get_ffmpeg_path()
+        ffprobe_path = ffmpeg_config.get_ffprobe_path()
+        return os.path.exists(ffmpeg_path) and os.path.exists(ffprobe_path)
+    else:
+        # Running in development - check system PATH
+        ffmpeg_path = which("ffmpeg")
+        ffprobe_path = which("ffprobe")
+        return ffmpeg_path is not None and ffprobe_path is not None
 
 if not check_ffmpeg():
     st.error(
@@ -210,8 +223,8 @@ if not is_valid:
             2. **Navigate to** [API Keys](https://platform.openai.com/api-keys)
             3. **Create a new secret key** and copy it
             4. **Add credits** at [Billing](https://platform.openai.com/settings/organization/billing/overview)
-               - Minimum $5-10 recommended
-               - Cost: ~$0.07 for 15 min, ~$0.44 for 60 min with stitching
+               - Minimum \$5-10 recommended
+               - Cost: ~\$0.07 for 15 min, ~\$0.44 for 60 min with stitching
             5. **Paste the key** in the field above
             
             ⚠️ **Keep your key secret!** Never share it publicly.
@@ -537,9 +550,11 @@ if uploaded_file is not None:
                     import json
                     
                     # Use ffprobe to get audio stream info specifically
+                    # Get the correct ffprobe path (bundled or system)
+                    ffprobe_cmd = ffmpeg_config.get_ffprobe_path()
                     result = subprocess.run(
                         [
-                            'ffprobe', '-v', 'quiet', '-print_format', 'json',
+                            ffprobe_cmd, '-v', 'quiet', '-print_format', 'json',
                             '-show_streams', '-select_streams', 'a:0', tmp_path
                         ],
                         capture_output=True,

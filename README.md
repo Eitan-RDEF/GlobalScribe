@@ -35,7 +35,7 @@ If you increase the chunk size (e.g., to 10+ minutes), you risk hitting the outp
 - **Disk Space:** At least 2x the size of your largest file for temporary processing
 - **FFmpeg:** Must be installed and in your system PATH
 
-## Setup
+## Setup for development mode
 
 1.  **Verify Python Version**:
     ```bash
@@ -59,6 +59,18 @@ If you increase the chunk size (e.g., to 10+ minutes), you risk hitting the outp
     ```bash
     streamlit run app.py
     ```
+
+## Standalone Executable Version
+
+A standalone Windows executable (.exe) version of this application is also available for users who prefer not to set up Python and dependencies. The .exe version:
+
+- **Bundles all Python dependencies** - No need to install Python or run `pip install`
+- **FFmpeg included** - FFmpeg binaries are bundled inside the .exe, so no separate installation is required
+- **Direct API key input** - Enter your OpenAI API key directly in the application interface (no `.env` file needed)
+- **Same features** - Identical functionality to the source code version
+- **Ready to use** - Just download and run the .exe file
+
+The .exe version is ideal for non-technical users who want a simple double-click experience without any setup or installation requirements.
 
 ## Important: Streamlit Upload Limit
 
@@ -103,17 +115,6 @@ Based on current pricing for `gpt-4o` and `gpt-4o-transcribe` (**$2.50 / 1M inpu
 | **60 Min Audio** | ~$0.420 | + ~$0.018 | **~$0.44** |
 
 *Note: Stitching adds a negligible cost (~4%) for a significant improvement in readability.*
-
-## Standalone Executable Version
-
-A standalone Windows executable (.exe) version of this application is also available for users who prefer not to set up Python and dependencies. The .exe version:
-
-- **Bundles all Python dependencies** - No need to install Python or run `pip install`
-- **Requires FFmpeg** - You still need FFmpeg installed and in your PATH
-- **Direct API key input** - Enter your OpenAI API key directly in the application interface (no `.env` file needed)
-- **Same features** - Identical functionality to the source code version
-
-The .exe version is ideal for non-technical users who want a simple double-click experience.
 
 ## License
 
